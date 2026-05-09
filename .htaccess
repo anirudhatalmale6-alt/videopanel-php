@@ -1,0 +1,67 @@
+# VideoPanel - Clean SEO-friendly URLs
+# Enable for Apache. For PHP built-in server, use router.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Redirect trailing slashes (except root)
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)/$ /$1 [L,R=301]
+
+    # Clean URLs
+    RewriteRule ^category/([a-z0-9-]+)$ category.php?slug=$1 [L,QSA]
+    RewriteRule ^star/([a-z0-9-]+)$ star.php?slug=$1 [L,QSA]
+    RewriteRule ^site/([a-z0-9-]+)$ site.php?slug=$1 [L,QSA]
+    RewriteRule ^video/([a-z0-9-]+)$ video.php?slug=$1 [L,QSA]
+    RewriteRule ^stars$ stars.php [L,QSA]
+    RewriteRule ^sites$ sites-page.php [L,QSA]
+    RewriteRule ^search$ search.php [L,QSA]
+
+    # Don't rewrite existing files/dirs
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+</IfModule>
+
+# Upload limits
+<IfModule mod_php.c>
+    php_value upload_max_filesize 2G
+    php_value post_max_size 2G
+    php_value max_execution_time 600
+    php_value max_input_time 600
+    php_value memory_limit 512M
+</IfModule>
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# Prevent directory listing
+Options -Indexes
+
+# Protect sensitive directories
+<IfModule mod_rewrite.c>
+    RewriteRule ^data/ - [F,L]
+    RewriteRule ^includes/ - [F,L]
+</IfModule>
+
+# Cache static assets
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+    ExpiresByType video/mp4 "access plus 1 month"
+    ExpiresByType video/webm "access plus 1 month"
+</IfModule>
+
+# GZIP compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript text/xml application/xml
+</IfModule>
